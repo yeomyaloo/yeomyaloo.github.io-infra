@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 320" font-family="'Noto Sans KR','Malgun Gothic',sans-serif">
+  <rect width="660" height="320" fill="#ffffff"/>
+  <text x="330" y="38" text-anchor="middle" font-size="21" font-weight="700" fill="#1a1a2e">인증의 3요소</text>
+
+  <!-- 지식 -->
+  <rect x="40" y="80" width="170" height="160" rx="10" fill="#eef2ff" stroke="#4361ee" stroke-width="2"/>
+  <text x="125" y="118" text-anchor="middle" font-size="17" font-weight="700" fill="#4361ee">지식</text>
+  <text x="125" y="140" text-anchor="middle" font-size="12" fill="#555">Something you know</text>
+  <text x="125" y="172" text-anchor="middle" font-size="13" fill="#333">비밀번호</text>
+  <text x="125" y="194" text-anchor="middle" font-size="13" fill="#333">PIN · 패턴</text>
+  <text x="125" y="222" text-anchor="middle" font-size="12" fill="#888">아는 것</text>
+
+  <!-- 소유 -->
+  <rect x="245" y="80" width="170" height="160" rx="10" fill="#fff6e6" stroke="#e9a700" stroke-width="2"/>
+  <text x="330" y="118" text-anchor="middle" font-size="17" font-weight="700" fill="#e9a700">소유</text>
+  <text x="330" y="140" text-anchor="middle" font-size="12" fill="#555">Something you have</text>
+  <text x="330" y="172" text-anchor="middle" font-size="13" fill="#333">OTP · 스마트카드</text>
+  <text x="330" y="194" text-anchor="middle" font-size="13" fill="#333">공인인증서</text>
+  <text x="330" y="222" text-anchor="middle" font-size="12" fill="#888">가진 것</text>
+
+  <!-- 존재 -->
+  <rect x="450" y="80" width="170" height="160" rx="10" fill="#e9f7f4" stroke="#2a9d8f" stroke-width="2"/>
+  <text x="535" y="118" text-anchor="middle" font-size="17" font-weight="700" fill="#2a9d8f">존재 (생체)</text>
+  <text x="535" y="140" text-anchor="middle" font-size="12" fill="#555">Something you are</text>
+  <text x="535" y="172" text-anchor="middle" font-size="13" fill="#333">지문 · 홍채</text>
+  <text x="535" y="194" text-anchor="middle" font-size="13" fill="#333">얼굴 · 정맥</text>
+  <text x="535" y="222" text-anchor="middle" font-size="12" fill="#888">본인 특성</text>
+
+  <text x="330" y="286" text-anchor="middle" font-size="13" fill="#4361ee" font-weight="700">서로 다른 유형 2개 이상 결합 = 다중요소 인증(MFA)</text>
+  <text x="330" y="306" text-anchor="middle" font-size="11.5" fill="#888">같은 유형 둘(비밀번호+PIN)은 2요소가 아님</text>
+</svg>
