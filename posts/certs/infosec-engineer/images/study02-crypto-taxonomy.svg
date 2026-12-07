@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 420" font-family="'Noto Sans KR','Malgun Gothic',sans-serif">
+  <rect width="680" height="420" fill="#ffffff"/>
+  <text x="340" y="36" text-anchor="middle" font-size="21" font-weight="700" fill="#1a1a2e">암호 기법 분류</text>
+
+  <!-- root -->
+  <rect x="290" y="56" width="100" height="36" rx="6" fill="#4361ee"/>
+  <text x="340" y="80" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">암호 기법</text>
+
+  <!-- level 2 branches -->
+  <line x1="340" y1="92" x2="150" y2="130" stroke="#aaa" stroke-width="1.5"/>
+  <line x1="340" y1="92" x2="530" y2="130" stroke="#aaa" stroke-width="1.5"/>
+
+  <!-- 양방향 -->
+  <rect x="70" y="130" width="160" height="34" rx="6" fill="#e9ecef"/>
+  <text x="150" y="152" text-anchor="middle" font-size="14" font-weight="700" fill="#1a1a2e">양방향 (복호화 O)</text>
+  <!-- 단방향 -->
+  <rect x="450" y="130" width="160" height="34" rx="6" fill="#e9ecef"/>
+  <text x="530" y="152" text-anchor="middle" font-size="14" font-weight="700" fill="#1a1a2e">단방향 (복호화 X)</text>
+  <text x="530" y="200" text-anchor="middle" font-size="14" fill="#2a9d8f" font-weight="700">해시 함수</text>
+  <text x="530" y="222" text-anchor="middle" font-size="12" fill="#555">SHA-256 / SHA-3</text>
+
+  <!-- 양방향 하위: 대칭 / 비대칭 -->
+  <line x1="150" y1="164" x2="90" y2="200" stroke="#aaa" stroke-width="1.5"/>
+  <line x1="150" y1="164" x2="230" y2="200" stroke="#aaa" stroke-width="1.5"/>
+
+  <rect x="20" y="200" width="150" height="34" rx="6" fill="#e63946"/>
+  <text x="95" y="222" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">대칭키 (같은 키)</text>
+  <text x="95" y="256" text-anchor="middle" font-size="12" fill="#555">AES · DES · SEED · ARIA</text>
+  <text x="95" y="274" text-anchor="middle" font-size="12" fill="#555">빠름 · 키교환 어려움</text>
+
+  <rect x="190" y="200" width="150" height="34" rx="6" fill="#e9a700"/>
+  <text x="265" y="222" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">비대칭키 (키 쌍)</text>
+  <text x="265" y="256" text-anchor="middle" font-size="12" fill="#555">RSA · ECC · DH</text>
+  <text x="265" y="274" text-anchor="middle" font-size="12" fill="#555">느림 · 키교환 쉬움</text>
+
+  <!-- 대칭 하위: 블록/스트림 -->
+  <line x1="95" y1="234" x2="55" y2="310" stroke="#ccc" stroke-width="1.2"/>
+  <line x1="95" y1="234" x2="140" y2="310" stroke="#ccc" stroke-width="1.2"/>
+  <text x="55" y="325" text-anchor="middle" font-size="12.5" fill="#333" font-weight="700">블록 암호</text>
+  <text x="55" y="344" text-anchor="middle" font-size="11" fill="#777">ECB·CBC·CTR·GCM</text>
+  <text x="145" y="325" text-anchor="middle" font-size="12.5" fill="#333" font-weight="700">스트림 암호</text>
+  <text x="145" y="344" text-anchor="middle" font-size="11" fill="#777">RC4</text>
+
+  <text x="340" y="400" text-anchor="middle" font-size="12.5" fill="#4361ee">실무: 비대칭으로 세션키 교환 → 대칭키로 데이터 암호화 (하이브리드, TLS)</text>
+</svg>
