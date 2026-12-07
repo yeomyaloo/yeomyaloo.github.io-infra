@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" font-family="'Noto Sans KR','Malgun Gothic',sans-serif">
+  <rect width="680" height="340" fill="#ffffff"/>
+  <text x="340" y="36" text-anchor="middle" font-size="21" font-weight="700" fill="#1a1a2e">네트워크 공격 분류</text>
+
+  <rect x="285" y="56" width="110" height="34" rx="6" fill="#4361ee"/>
+  <text x="340" y="79" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">네트워크 공격</text>
+
+  <!-- 4 branches -->
+  <line x1="340" y1="90" x2="95" y2="130" stroke="#bbb" stroke-width="1.5"/>
+  <line x1="340" y1="90" x2="265" y2="130" stroke="#bbb" stroke-width="1.5"/>
+  <line x1="340" y1="90" x2="430" y2="130" stroke="#bbb" stroke-width="1.5"/>
+  <line x1="340" y1="90" x2="590" y2="130" stroke="#bbb" stroke-width="1.5"/>
+
+  <!-- 스캔/스니핑 -->
+  <rect x="20" y="130" width="150" height="32" rx="6" fill="#e9ecef"/>
+  <text x="95" y="151" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1a1a2e">정보수집</text>
+  <text x="95" y="182" text-anchor="middle" font-size="12" fill="#555">포트스캔</text>
+  <text x="95" y="200" text-anchor="middle" font-size="12" fill="#555">스니핑(소극적)</text>
+
+  <!-- 스푸핑 -->
+  <rect x="190" y="130" width="150" height="32" rx="6" fill="#fff6e6"/>
+  <text x="265" y="151" text-anchor="middle" font-size="13.5" font-weight="700" fill="#e9a700">스푸핑(위장)</text>
+  <text x="265" y="182" text-anchor="middle" font-size="12" fill="#555">IP · ARP(MITM)</text>
+  <text x="265" y="200" text-anchor="middle" font-size="12" fill="#555">DNS(피싱)</text>
+
+  <!-- DoS -->
+  <rect x="355" y="130" width="150" height="32" rx="6" fill="#fde8e8"/>
+  <text x="430" y="151" text-anchor="middle" font-size="13.5" font-weight="700" fill="#e63946">DoS/DDoS</text>
+  <text x="430" y="182" text-anchor="middle" font-size="12" fill="#555">SYN 플러딩</text>
+  <text x="430" y="200" text-anchor="middle" font-size="12" fill="#555">Smurf · Teardrop</text>
+
+  <!-- 하이재킹 -->
+  <rect x="515" y="130" width="150" height="32" rx="6" fill="#e9f7f4"/>
+  <text x="590" y="151" text-anchor="middle" font-size="13.5" font-weight="700" fill="#2a9d8f">세션 탈취</text>
+  <text x="590" y="182" text-anchor="middle" font-size="12" fill="#555">세션 하이재킹</text>
+  <text x="590" y="200" text-anchor="middle" font-size="12" fill="#555">MITM</text>
+
+  <line x1="40" y1="238" x2="640" y2="238" stroke="#eee" stroke-width="1"/>
+  <text x="340" y="265" text-anchor="middle" font-size="13.5" font-weight="700" fill="#4361ee">방어: 방화벽 · IDS(탐지)/IPS(차단) · VPN(IPSec/SSL)</text>
+  <text x="340" y="292" text-anchor="middle" font-size="12" fill="#555">오용 탐지(시그니처) ↔ 이상 탐지(프로파일)</text>
+  <text x="340" y="314" text-anchor="middle" font-size="12" fill="#555">스니핑만 소극적, 나머지는 적극적 공격</text>
+</svg>
