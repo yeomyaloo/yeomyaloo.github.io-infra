@@ -266,30 +266,98 @@ RESULT rbac port-fwd FAIL Forbidden
 | `exec-local` | 성공 (`127.0.0.1`) | **거절** — `cannot create resource "pods/exec"` |
 | `port-fwd` | 성공 (`127.0.0.1`) | **거절** — `cannot create resource "pods/portforward"` |
 
-이번에는 **DB까지 가지도 못했습니다.** 거절은 API 서버에서 일어나므로 DB 로그에는 아무것도 없고, 흔적은 API 서버(감사 로그)에만 남습니다. 확인 항목 17개(13칸 + `can-i` 3개 + 게이트웨이 기록)가 모두 기대와 일치했습니다.
+이번에는 **DB까지 가지도 못했습니다.** 거절은 API 서버에서 일어나므로 DB 로그에는 아무것도 없고, 흔적은 API 서버(감사 로그)에만 남습니다. 확인 항목 21개(13칸 + `can-i` 3개 + 7장의 감사 4개 + 게이트웨이 기록)가 모두 기대와 일치했습니다.
 
-두 가지를 실제로 부딪혀 알게 됐습니다(8장 트러블슈팅).
+실제로 부딪혀 알게 된 것도 있습니다(8장 트러블슈팅).
 
 - 거절 문구가 흔히 보던 `Error from server (Forbidden)` 이 아니라 **`unable to upgrade connection: … is forbidden`** 이었습니다. exec·port-forward 는 연결을 스트림으로 **업그레이드**하는 요청이라 그 단계에서 거절됩니다.
-- `port-forward` 는 실행 직후에는 멀쩡해 보입니다. **로컬 포트를 먼저 열고, 첫 접속이 들어올 때** API 서버에 요청하기 때문에 거절도 그때 납니다. 클라이언트(sqlcmd)는 응답을 못 받아 타임아웃으로 끝났고, 거절 사유는 port-forward 쪽 로그에만 있었습니다.
+- `port-forward` 로 연 포트에 붙은 클라이언트(sqlcmd)는 거절 사유를 모른 채 **타임아웃**으로만 끝났고, 거절 사유는 port-forward 쪽 로그에만 있었습니다. 처음에는 "port-forward 는 첫 접속 때 API 서버에 요청해서 거절이 늦게 난다"고 추정했는데, 7장의 감사 로그 시각을 보니 **실행 직후에 이미 거절**돼 있었습니다. 추정은 틀렸고, 원인은 위의 소문자 `forbidden` 하나였습니다.
 
 ---
 
 ## 7. 누가 했는지 남기기 — API 서버 감사 로그
 
-RBAC로 줄여도 **운영자·DBA처럼 exec 권한이 꼭 필요한 사람**은 남습니다. 그 사람들의 접속은 DB에 `127.0.0.1` 로만 보이므로, 기록은 API 서버 쪽에서 남겨야 합니다. Day 73에서 만든 감사 정책에 두 하위 리소스를 명시해 둡니다.
+RBAC로 줄여도 **운영자·DBA처럼 exec 권한이 꼭 필요한 사람**은 남습니다. 그 사람들의 접속은 DB에 `127.0.0.1` 로만 보이므로, 기록은 API 서버 쪽에서 남겨야 합니다. 이 실습에서는 클러스터를 만들 때부터 감사 로그를 켜 둡니다(Day 73 7-3의 방법 A).
+
+### 7-1. 감사 정책 — 파드 안으로 들어가는 요청만
 
 ```yaml
-# Day 73 감사 정책에 추가 (Secret 규칙 아래, 일반 쓰기 규칙보다 위)
-- level: Metadata
-  resources:
-    - group: ""
-      resources: ["pods/exec", "pods/portforward", "pods/attach"]
+# k8s/audit-policy.yaml
+apiVersion: audit.k8s.io/v1
+kind: Policy
+omitStages: [RequestReceived]
+rules:
+  - level: Metadata
+    resources:
+      - group: ""
+        resources: ["pods/exec", "pods/attach", "pods/portforward"]
+  - level: None
 ```
 
-`Metadata` 레벨이면 **누가(user.username·groups) · 언제 · 어느 네임스페이스의 어느 파드에 · 어디서(sourceIPs)** 가 남고, 요청 본문은 남지 않습니다. 이걸 DB 감사의 `127.0.0.1` 접속 시각과 맞추면 "그 시각에 DB 파드로 exec한 사람"이 나옵니다. VM 판에서 DB 감사(`HOST=127.0.0.1`)와 서버 접속 기록을 맞추던 것과 같은 구조입니다.
+실습용이라 나머지는 `None` 으로 껐습니다. 실제 클러스터라면 Day 73의 전체 정책에 이 규칙을 **Secret 규칙 아래, 일반 쓰기 규칙보다 위**에 넣습니다. `Metadata` 레벨이면 **누가 · 언제 · 어느 파드에 · 어디서(sourceIPs) · 결과 코드**가 남고 본문은 남지 않습니다.
 
-> 💡 이 감사 규칙은 Day 73의 kind 감사 로그 설정 위에서 쓰는 것이고, bypass-block-lab CI에는 넣지 않았습니다(CI에서 확인한 것은 6장의 NetworkPolicy·RBAC까지입니다).
+### 7-2. kind 설정 — 러너 → 노드 → API 서버
+
+```yaml
+# k8s/kind.yaml
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+    extraMounts:                       # 내 PC(러너) → 노드 컨테이너
+      - hostPath: ./audit-policy.yaml
+        containerPath: /etc/kubernetes/policies/audit-policy.yaml
+        readOnly: true
+    kubeadmConfigPatches:              # 노드 → kube-apiserver static Pod
+      - |
+        apiVersion: kubeadm.k8s.io/v1beta4
+        kind: ClusterConfiguration
+        apiServer:
+          extraArgs:
+            - {name: audit-policy-file, value: /etc/kubernetes/policies/audit-policy.yaml}
+            - {name: audit-log-path, value: /var/log/kubernetes/audit/audit.log}
+          extraVolumes:
+            - {name: audit-policies, hostPath: /etc/kubernetes/policies, mountPath: /etc/kubernetes/policies, readOnly: true, pathType: DirectoryOrCreate}
+            - {name: audit-logs, hostPath: /var/log/kubernetes/audit, mountPath: /var/log/kubernetes/audit, readOnly: false, pathType: DirectoryOrCreate}
+```
+
+Day 73은 버전 없는 map 형식 패치를 썼는데, 여기서는 Kubernetes v1.37의 kubeadm `v1beta4` 형식(`extraArgs` 가 `name`/`value` 리스트)을 **명시**했습니다. 이 설정으로 CI에서 감사 로그가 생성되는 것을 확인했습니다.
+
+### 7-3. 결과 — DB가 못 본 "누가"
+
+실습이 끝나면 노드에서 감사 로그를 꺼내 DB 파드 대상 요청만 요약합니다(`k8s/audit_summary.py`. 한 요청이 여러 단계로 찍히면 `auditID` 로 묶어 마지막 단계만 씁니다).
+
+```bash
+docker exec bypass-lab-control-plane cat /var/log/kubernetes/audit/audit.log > out/audit.log
+python3 audit_summary.py out/audit.log <mssql 파드 이름>
+```
+
+CI 실행 결과에서 접속 시도 구간만 옮겼습니다(앞쪽 두 줄은 준비 단계의 계정 생성 exec이라 생략).
+
+```text
+AUDIT 2026-12-08T13:14:53.329523Z exec user=kubernetes-admin as=- code=101 src=172.18.0.1 pod=mssql-d78c86d64-bjjc8
+AUDIT 2026-12-08T13:14:53.400975Z portforward user=kubernetes-admin as=- code=101 src=172.18.0.1 pod=mssql-d78c86d64-bjjc8
+AUDIT 2026-12-08T13:15:26.161549Z exec user=kubernetes-admin as=- code=101 src=172.18.0.1 pod=mssql-d78c86d64-bjjc8
+AUDIT 2026-12-08T13:15:26.237609Z portforward user=kubernetes-admin as=- code=101 src=172.18.0.1 pod=mssql-d78c86d64-bjjc8
+AUDIT 2026-12-08T13:15:30.585824Z exec user=kubernetes-admin as=dev code=403 src=172.18.0.1 pod=mssql-d78c86d64-bjjc8
+AUDIT 2026-12-08T13:15:30.588570Z exec user=kubernetes-admin as=dev code=403 src=172.18.0.1 pod=mssql-d78c86d64-bjjc8
+AUDIT 2026-12-08T13:15:30.631270Z portforward user=kubernetes-admin as=dev code=403 src=172.18.0.1 pod=mssql-d78c86d64-bjjc8
+AUDIT 2026-12-08T13:15:30.634047Z portforward user=kubernetes-admin as=dev code=403 src=172.18.0.1 pod=mssql-d78c86d64-bjjc8
+```
+
+| 시각 | 무엇 | 감사에 남은 것 | DB가 본 것 |
+|---|---|---|---|
+| 13:14:53 | `none` 단계 exec · port-forward | `user=kubernetes-admin`, `code=101`, 출발 `172.18.0.1` | `127.0.0.1` |
+| 13:15:26 | `netpol` 단계 exec · port-forward | 위와 같음 — **NetworkPolicy가 있어도 그대로 성공** | `127.0.0.1` |
+| 13:15:30 | `rbac` 단계 `--as=dev` | `user=kubernetes-admin`, **`as=dev`**, **`code=403`** | 없음 (DB까지 못 감) |
+
+읽는 법:
+
+- `code=101` 은 HTTP **Switching Protocols**, 즉 스트림 업그레이드 성공입니다. exec·port-forward 가 실제로 열렸다는 뜻입니다.
+- `--as=dev` 로 시도한 요청은 **실제 인증된 사용자(`kubernetes-admin`)와 가장한 사용자(`dev`)가 둘 다** 남습니다. 가장(impersonation)도 감사에서 숨겨지지 않습니다.
+- 거절 1번에 기록이 **2줄씩**(약 3ms 간격) 남았습니다. kubectl 이 WebSocket 으로 실패한 뒤 SPDY 로 한 번 더 시도하기 때문으로 보입니다(추정, CI에서는 줄 수만 확인).
+- 이 시각들을 DB 감사의 `127.0.0.1` 로그인 시각과 맞추면 "그 시각에 DB 파드로 exec한 사람"이 나옵니다. VM 판에서 DB 감사(`HOST=127.0.0.1`)와 서버 접속 기록을 맞추던 것과 같은 구조입니다.
+- 이 기록 덕분에 처음 세웠던 추정 하나("port-forward 는 첫 접속 때 거절된다")가 틀렸다는 것도 알게 됐습니다. `dev` 의 port-forward 는 exec 거절 45ms 뒤, 접속 시도(4초 뒤)보다 훨씬 앞서 이미 403 이었습니다.
 
 정리하면 쿠버네티스에서의 세 겹은 이렇게 됩니다.
 
@@ -307,7 +375,7 @@ K8s 판 NetworkPolicy 단계는 첫 CI에서 통과했고, RBAC 단계는 한 �
 
 | 증상 | 원인 | 해결 |
 |---|---|---|
-| RBAC로 막았는데 판정이 `FAIL unknown` / `Login timeout expired` | exec 거절 문구가 `Error from server (Forbidden)` 이 아니라 `unable to upgrade connection: … is forbidden`(소문자). port-forward 는 첫 접속 때 API 서버에 요청해서 실행 직후 로그엔 거절이 없음 | 거절 판정을 `is forbidden` 대소문자 무시로, port-forward 는 접속 시도 뒤 로그로 — [casebook 사례 14](https://github.com/yeomyaloo/troubleshooting-casebook) |
+| RBAC로 막았는데 판정이 `FAIL unknown` / `Login timeout expired` | 거절 문구가 `Error from server (Forbidden)` 이 아니라 `unable to upgrade connection: … is forbidden`(소문자). 처음엔 port-forward 가 늦게 거절된다고 추정했으나 감사 로그 시각으로 반증됨 | 거절 판정을 `is forbidden` 대소문자 무시로 — [casebook 사례 14](https://github.com/yeomyaloo/troubleshooting-casebook) |
 | NetworkPolicy를 걸었는데 아무것도 안 막힘 | CNI가 정책을 지원하지 않음(오래된 kind, flannel 등) | `kind version` 이 v0.24 이상인지, Day 70 3장의 확인 절차 |
 | 막힌 접속이 "거절"이 아니라 한참 뒤 `Login timeout expired` | 정책은 패킷을 **버림(drop)**. 클라이언트는 응답을 기다리다 시간 초과 | 정상 동작. 장애 대응 시 "느림/타임아웃" 이면 정책부터 확인 |
 | 게이트웨이까지 막혀 정상 접속도 안 됨 | 게이트웨이 파드 라벨이 정책의 `from.podSelector` 와 다름, 또는 게이트웨이가 다른 네임스페이스인데 `namespaceSelector` 없음 | `kubectl get pod -n db --show-labels` 로 라벨 비교 |
@@ -322,7 +390,7 @@ K8s 판 NetworkPolicy 단계는 첫 CI에서 통과했고, RBAC 단계는 한 �
 - K8s에서 ①은 **NetworkPolicy**: DB 파드 Ingress를 게이트웨이 **파드 라벨**로만 허용. 같은 네임스페이스라도 라벨이 다르면 막힌다
 - 막힌 접속은 drop이라 클라이언트에는 **타임아웃**으로 보이고, DB에는 **아무 흔적도 없다**
 - **`kubectl exec`·`port-forward` 는 NetworkPolicy를 거치지 않는다.** API 서버 → kubelet → 파드 안이라 DB에는 `127.0.0.1` 로 보인다
-- 그 두 경로는 **RBAC(`pods/exec`·`pods/portforward` 의 `create`)** 로 줄이고, 남은 사람은 **API 서버 감사 로그**로 기록한다
+- 그 두 경로는 **RBAC(`pods/exec`·`pods/portforward` 의 `create`)** 로 줄이고, 남은 사람은 **API 서버 감사 로그**로 기록한다. 감사에는 사용자·가장한 사용자·시각·출발 IP·결과 코드(성공 `101`, 거절 `403`)가 남는다
 - DB 감사만으로는 "누가"가 완성되지 않는다: 게이트웨이 로그(원래 사용자) + API 감사(exec한 사람)를 **합쳐서** 본다
 
 ---
