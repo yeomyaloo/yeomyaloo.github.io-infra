@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" font-family="'Noto Sans KR','Malgun Gothic',sans-serif">
+  <defs>
+    <marker id="ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/>
+    </marker>
+    <marker id="no" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/>
+    </marker>
+    <marker id="api" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#d97706"/>
+    </marker>
+  </defs>
+  <rect width="960" height="600" fill="#ffffff"/>
+  <text x="480" y="34" text-anchor="middle" font-size="22" font-weight="700" fill="#0f172a">NetworkPolicy가 막는 길, 못 막는 길</text>
+  <text x="480" y="58" text-anchor="middle" font-size="14" fill="#64748b">mssql-gateway-only: DB 파드 1433 은 db-gateway 파드에서 온 것만 허용</text>
+
+  <!-- apps namespace -->
+  <rect x="20" y="86" width="230" height="250" rx="12" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="135" y="112" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">namespace: apps</text>
+  <rect x="40" y="130" width="190" height="64" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+  <text x="135" y="157" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">analyst</text>
+  <text x="135" y="179" text-anchor="middle" font-size="12" fill="#64748b">정상 사용자 (게이트웨이 경유)</text>
+  <rect x="40" y="226" width="190" height="64" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+  <text x="135" y="253" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">bypass</text>
+  <text x="135" y="275" text-anchor="middle" font-size="12" fill="#64748b">DB 서비스로 직접 접속</text>
+
+  <!-- db namespace -->
+  <rect x="300" y="86" width="400" height="330" rx="12" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
+  <text x="500" y="112" text-anchor="middle" font-size="16" font-weight="700" fill="#312e81">namespace: db</text>
+  <rect x="320" y="130" width="160" height="64" rx="8" fill="#ffffff" stroke="#4f46e5"/>
+  <text x="400" y="157" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">db-gateway</text>
+  <text x="400" y="179" text-anchor="middle" font-size="12" fill="#64748b">HAProxy · 접속 기록</text>
+  <rect x="320" y="330" width="160" height="64" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+  <text x="400" y="357" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">bypass-same-ns</text>
+  <text x="400" y="379" text-anchor="middle" font-size="12" fill="#64748b">같은 네임스페이스, 다른 라벨</text>
+  <rect x="540" y="200" width="140" height="130" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+  <text x="610" y="232" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">mssql</text>
+  <text x="610" y="254" text-anchor="middle" font-size="12" fill="#64748b">app=mssql · 1433</text>
+  <rect x="556" y="270" width="108" height="44" rx="6" fill="#fef3c7" stroke="#d97706"/>
+  <text x="610" y="290" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">127.0.0.1</text>
+  <text x="610" y="306" text-anchor="middle" font-size="11" fill="#92400e">파드 안 접속</text>
+
+  <!-- arrows: ok path -->
+  <line x1="230" y1="162" x2="318" y2="162" stroke="#16a34a" stroke-width="3" marker-end="url(#ok)"/>
+  <line x1="480" y1="170" x2="560" y2="200" stroke="#16a34a" stroke-width="3" marker-end="url(#ok)"/>
+  <text x="274" y="152" text-anchor="middle" font-size="12" font-weight="700" fill="#16a34a">① 허용</text>
+
+  <!-- blocked paths -->
+  <path d="M230,258 L520,258" stroke="#dc2626" stroke-width="3" fill="none" stroke-dasharray="7 5" marker-end="url(#no)"/>
+  <text x="520" y="248" text-anchor="end" font-size="12" font-weight="700" fill="#dc2626">② 차단 (다른 네임스페이스)</text>
+  <path d="M480,362 L538,320" stroke="#dc2626" stroke-width="3" fill="none" stroke-dasharray="7 5" marker-end="url(#no)"/>
+  <text x="500" y="404" font-size="12" font-weight="700" fill="#dc2626">③ 차단</text>
+  <line x1="526" y1="244" x2="526" y2="272" stroke="#dc2626" stroke-width="3"/>
+  <line x1="514" y1="250" x2="538" y2="266" stroke="#dc2626" stroke-width="3"/>
+  <line x1="538" y1="250" x2="514" y2="266" stroke="#dc2626" stroke-width="3"/>
+
+  <!-- API server -->
+  <rect x="740" y="86" width="200" height="120" rx="12" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+  <text x="840" y="114" text-anchor="middle" font-size="16" font-weight="700" fill="#9a3412">kube-apiserver</text>
+  <text x="840" y="138" text-anchor="middle" font-size="12" fill="#9a3412">pods/exec</text>
+  <text x="840" y="158" text-anchor="middle" font-size="12" fill="#9a3412">pods/portforward</text>
+  <text x="840" y="186" text-anchor="middle" font-size="12" fill="#64748b">→ kubelet → 파드 안으로</text>
+  <rect x="740" y="250" width="200" height="80" rx="12" fill="#f8fafc" stroke="#94a3b8"/>
+  <text x="840" y="278" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">kubectl 사용자</text>
+  <text x="840" y="302" text-anchor="middle" font-size="12" fill="#64748b">exec / port-forward</text>
+  <line x1="840" y1="250" x2="840" y2="210" stroke="#d97706" stroke-width="3" marker-end="url(#api)"/>
+  <path d="M760,206 C720,240 700,280 668,288" stroke="#d97706" stroke-width="3" fill="none" marker-end="url(#api)"/>
+  <text x="716" y="352" text-anchor="middle" font-size="12" font-weight="700" fill="#d97706">④⑤ 통과</text>
+
+  <!-- legend / conclusion -->
+  <rect x="20" y="440" width="920" height="140" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="40" y="470" font-size="15" font-weight="700" fill="#0f172a">결론</text>
+  <text x="40" y="498" font-size="14" fill="#0f172a">• NetworkPolicy 는 <tspan font-weight="700">파드 ↔ 파드 네트워크</tspan>만 본다 → ②③ 처럼 다른 파드에서 DB 로 바로 가는 길은 막힌다.</text>
+  <text x="40" y="524" font-size="14" fill="#0f172a">• ④ exec, ⑤ port-forward 는 API 서버 → kubelet 을 거쳐 <tspan font-weight="700">파드 안에서</tspan> 접속 → DB 에는 127.0.0.1 로 보인다.</text>
+  <text x="40" y="550" font-size="14" fill="#0f172a">• 그래서 ④⑤ 는 <tspan font-weight="700" fill="#9a3412">RBAC(pods/exec·pods/portforward) 로 줄이고, 감사 로그로 누가 했는지</tspan> 남긴다.</text>
+</svg>
