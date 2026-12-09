@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" font-family="ui-sans-serif, system-ui, sans-serif">
+    <rect width="760" height="440" fill="#0d1117"/>
+    <text x="380" y="34" fill="#e6edf3" font-size="18" font-weight="bold" text-anchor="middle">원본 서버 정규화 악용 — 같은 주소, 다른 해석</text>
+    <text x="380" y="60" fill="#8b949e" font-size="14" text-anchor="middle" font-family="ui-monospace, monospace">요청:  /resources/..%2fmy-account</text>
+    <rect x="40" y="90" width="320" height="250" rx="10" fill="#161b22" stroke="#f0883e" stroke-width="1.5"/>
+    <text x="200" y="118" fill="#f0883e" font-size="15" font-weight="bold" text-anchor="middle">캐시 (앞단 · CDN)</text>
+    <text x="200" y="146" fill="#8b949e" font-size="12" text-anchor="middle">글자 그대로만 본다 (디코딩 안 함)</text>
+    <text x="60" y="182" fill="#e6edf3" font-size="13" font-family="ui-monospace, monospace">/resources/..%2fmy-account</text>
+    <text x="60" y="210" fill="#58a6ff" font-size="13">└ "/resources 로 시작하네?"</text>
+    <text x="60" y="234" fill="#3fb950" font-size="13" font-weight="bold">→ 공개 정적 파일! 저장 대상</text>
+    <rect x="60" y="256" width="280" height="64" rx="8" fill="#0d1117" stroke="#30363d"/>
+    <text x="200" y="282" fill="#8b949e" font-size="12" text-anchor="middle">정적 디렉터리 캐시 규칙</text>
+    <text x="200" y="304" fill="#e6edf3" font-size="13" text-anchor="middle" font-weight="bold">/resources 로 시작 = 저장</text>
+    <rect x="400" y="90" width="320" height="250" rx="10" fill="#161b22" stroke="#58a6ff" stroke-width="1.5"/>
+    <text x="560" y="118" fill="#58a6ff" font-size="15" font-weight="bold" text-anchor="middle">원본 서버 (뒷단)</text>
+    <text x="560" y="146" fill="#8b949e" font-size="12" text-anchor="middle">정규화한다 (디코딩 + ../ 해석)</text>
+    <text x="420" y="182" fill="#e6edf3" font-size="13" font-family="ui-monospace, monospace">/resources/..%2fmy-account</text>
+    <text x="420" y="206" fill="#8b949e" font-size="12">↓  %2f 를 / 로 디코딩</text>
+    <text x="420" y="228" fill="#e6edf3" font-size="13" font-family="ui-monospace, monospace">/resources/../my-account</text>
+    <text x="420" y="252" fill="#8b949e" font-size="12">↓  ../ 해석 (resources 지움)</text>
+    <rect x="420" y="266" width="280" height="54" rx="8" fill="#0d1117" stroke="#f85149"/>
+    <text x="560" y="290" fill="#f85149" font-size="14" text-anchor="middle" font-weight="bold" font-family="ui-monospace, monospace">/my-account</text>
+    <text x="560" y="310" fill="#8b949e" font-size="12" text-anchor="middle">개인 계정 페이지 (API 키 포함)</text>
+    <rect x="40" y="366" width="680" height="54" rx="10" fill="#132a1a" stroke="#3fb950"/>
+    <text x="380" y="390" fill="#3fb950" font-size="14" font-weight="bold" text-anchor="middle">결과: 캐시는 "공개 정적 파일"로 저장 · 원본은 "개인 페이지"를 응답</text>
+    <text x="380" y="410" fill="#e6edf3" font-size="13" text-anchor="middle">→ 개인 페이지가 캐시에 남아, 비로그인 요청도 그대로 받는다 = 웹 캐시 기만</text>
+</svg>
