@@ -9,7 +9,7 @@ draft: false
 ---
 > **Chapter 9 · 보안 (번외)** | 난이도 ★★★★☆ | 예상 소요 1 ~ 2시간 (kind 클러스터 하나, 비용 없음)
 
-> 📦 오늘 쓰는 매니페스트·스크립트는 전부 [bypass-block-lab](https://github.com/yeomyaloo/bypass-block-lab) 저장소의 `k8s/` 폴더에 있고, GitHub Actions에서 kind로 매번 돌려 결과를 확인합니다. 아래 결과 표는 모두 그 CI 실행에서 나온 값입니다.
+> 📦 오늘 쓰는 매니페스트·스크립트는 전부 [db-security-labs](https://github.com/yeomyaloo/db-security-labs) 저장소의 `bypass-block-lab/k8s/` 폴더에 있고, GitHub Actions에서 kind로 매번 돌려 결과를 확인합니다. 아래 결과 표는 모두 그 CI 실행에서 나온 값입니다.
 
 ## 🎯 오늘의 목표
 
@@ -37,7 +37,7 @@ DB 접근제어 솔루션은 크게 두 방식이 있습니다.
 | ② DB 자체 설정 | Oracle `TCP.INVITED_NODES`, SQL Server 로그온 트리거 | 같음 |
 | ③ 감사(탐지) | DB 감사 로그의 접속 IP | 같음 + **API 서버 감사 로그** ← 오늘 |
 
-VM 판(Docker로 Oracle·SQL Server 두 DB를 띄워 세 겹을 모두 걸어 본 실습)은 [bypass-block-lab README](https://github.com/yeomyaloo/bypass-block-lab)에 정리해 두었습니다. 거기서 얻은 결론 하나가 오늘의 출발점입니다.
+VM 판(Docker로 Oracle·SQL Server 두 DB를 띄워 세 겹을 모두 걸어 본 실습)은 [bypass-block-lab README](https://github.com/yeomyaloo/db-security-labs/tree/main/bypass-block-lab)에 정리해 두었습니다. 거기서 얻은 결론 하나가 오늘의 출발점입니다.
 
 > **방화벽으로 막힌 접속은 DB 로그에 아무것도 남지 않았고, 허용 목록에 넣어 둔 localhost 우회는 끝까지 막히지 않아 감사 기록으로만 잡혔다.**
 > 차단은 길을 막고, 탐지는 막지 못한 길을 보여 준다.
@@ -109,7 +109,7 @@ SELECT 'ADDR=' + CONVERT(varchar(48), CONNECTIONPROPERTY('client_net_address'))
 kind 기본 CNI(kindnet)는 **v0.24부터 NetworkPolicy를 지원**합니다(Day 70 3장). 이번 CI는 kind v0.33.0, Kubernetes v1.37에서 돌았습니다.
 
 ```bash
-git clone https://github.com/yeomyaloo/bypass-block-lab && cd bypass-block-lab/k8s
+git clone https://github.com/yeomyaloo/db-security-labs && cd db-security-labs/bypass-block-lab/k8s
 kind create cluster --name bypass-lab --wait 180s
 kubectl apply -f lab.yaml
 ```
@@ -375,12 +375,12 @@ K8s 판 NetworkPolicy 단계는 첫 CI에서 통과했고, RBAC 단계는 한 �
 
 | 증상 | 원인 | 해결 |
 |---|---|---|
-| RBAC로 막았는데 판정이 `FAIL unknown` / `Login timeout expired` | 거절 문구가 `Error from server (Forbidden)` 이 아니라 `unable to upgrade connection: … is forbidden`(소문자). 처음엔 port-forward 가 늦게 거절된다고 추정했으나 감사 로그 시각으로 반증됨 | 거절 판정을 `is forbidden` 대소문자 무시로 — [casebook 사례 14](https://github.com/yeomyaloo/troubleshooting-casebook) |
+| RBAC로 막았는데 판정이 `FAIL unknown` / `Login timeout expired` | 거절 문구가 `Error from server (Forbidden)` 이 아니라 `unable to upgrade connection: … is forbidden`(소문자). 처음엔 port-forward 가 늦게 거절된다고 추정했으나 감사 로그 시각으로 반증됨 | 거절 판정을 `is forbidden` 대소문자 무시로 — [casebook 사례 14](https://github.com/yeomyaloo/db-security-labs/tree/main/troubleshooting-casebook) |
 | NetworkPolicy를 걸었는데 아무것도 안 막힘 | CNI가 정책을 지원하지 않음(오래된 kind, flannel 등) | `kind version` 이 v0.24 이상인지, Day 70 3장의 확인 절차 |
 | 막힌 접속이 "거절"이 아니라 한참 뒤 `Login timeout expired` | 정책은 패킷을 **버림(drop)**. 클라이언트는 응답을 기다리다 시간 초과 | 정상 동작. 장애 대응 시 "느림/타임아웃" 이면 정책부터 확인 |
 | 게이트웨이까지 막혀 정상 접속도 안 됨 | 게이트웨이 파드 라벨이 정책의 `from.podSelector` 와 다름, 또는 게이트웨이가 다른 네임스페이스인데 `namespaceSelector` 없음 | `kubectl get pod -n db --show-labels` 로 라벨 비교 |
-| (VM 판) 허용 목록을 켜자 정상 접속까지 `ORA-12514` | Oracle 허용 목록에 **DB 서버 자신의 IP** 가 빠져 서비스 등록이 거절됨 | 허용 목록에 DB 자신 추가 — [casebook 사례 12](https://github.com/yeomyaloo/troubleshooting-casebook) |
-| (VM 판) 방화벽이 막았는데 보고서는 "근거 없음" | 카운터를 읽는 스크립트가 규칙을 초기화함 | 근거를 읽는 도구는 읽기 전용으로 — [casebook 사례 13](https://github.com/yeomyaloo/troubleshooting-casebook) |
+| (VM 판) 허용 목록을 켜자 정상 접속까지 `ORA-12514` | Oracle 허용 목록에 **DB 서버 자신의 IP** 가 빠져 서비스 등록이 거절됨 | 허용 목록에 DB 자신 추가 — [casebook 사례 12](https://github.com/yeomyaloo/db-security-labs/tree/main/troubleshooting-casebook) |
+| (VM 판) 방화벽이 막았는데 보고서는 "근거 없음" | 카운터를 읽는 스크립트가 규칙을 초기화함 | 근거를 읽는 도구는 읽기 전용으로 — [casebook 사례 13](https://github.com/yeomyaloo/db-security-labs/tree/main/troubleshooting-casebook) |
 
 ---
 
