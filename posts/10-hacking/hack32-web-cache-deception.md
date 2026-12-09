@@ -123,13 +123,26 @@ Cache-Control: max-age=30                 # 개인정보인데 30초 캐시 허�
 
 ### (3) exploit server로 피해자 유인
 
-exploit server에 아래 응답을 저장하고 Deliver exploit to victim으로 carlos에게 보냈습니다.
+> **exploit server란?** PortSwigger 랩이 주는 **공격자 역할의 가짜 사이트**입니다. 내가 HTML 페이지 하나를 올려두고, 랩의 피해자 봇(carlos)이 그 페이지를 열게 만들 수 있습니다. 현실의 "피싱 링크를 보내는 것"을 랩 안에서 안전하게 흉내 낸 것입니다.
+
+exploit server의 Body에 아래 리다이렉트 스크립트를 저장했습니다.
 
 ```html
 <script>document.location="https://LAB-ID.web-security-academy.net/my-account/wcd.js"</script>
 ```
 
-carlos 브라우저가 이 링크를 열면 **carlos의 로그인 쿠키가 실린 채** `/my-account/wcd.js`를 요청합니다. 캐시는 이걸 `.js` 정적 파일로 착각하고 **carlos의 계정 페이지를 저장**합니다.
+버튼 역할은 이렇습니다.
+
+| 버튼 | 하는 일 |
+|---|---|
+| **Store** | 위 내용을 exploit 서버에 저장 |
+| **View exploit** | 내가 직접 열어서 확인 (동작 테스트) |
+| **Deliver exploit to victim** | carlos가 이 URL을 열게 만듦 (= "보내기") |
+| **Access log** | 누가 언제 접근했는지 로그 확인 |
+
+`Deliver exploit to victim`을 누르면, carlos 브라우저가 내 exploit 페이지를 엽니다. 그 안의 `document.location` 스크립트가 carlos를 **자동으로** `/my-account/wcd.js`로 이동시킵니다. carlos는 로그인 상태라 **로그인 쿠키가 실린 채** 요청이 나가고, 캐시는 이걸 `.js` 정적 파일로 착각해 **carlos의 계정 페이지를 저장**합니다.
+
+> 즉 "메일을 보낸다"기보다, **exploit URL 하나를 carlos가 열게 하고, 그 페이지가 carlos를 목표 URL로 리다이렉트**시키는 방식입니다. CSRF·XSS 쪽 랩 중에는 진짜 "Email client"로 링크를 보내는 유형도 있지만, 이 웹 캐시 기만 랩은 **리다이렉트 방식**입니다.
 
 ### (4) 캐시에 저장된 carlos 응답 꺼내기
 
