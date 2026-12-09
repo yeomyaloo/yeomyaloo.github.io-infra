@@ -68,7 +68,7 @@ draft: false
 
 쿠키 없이 상태코드만 비교했습니다. `;`만 리다이렉트(=`/my-account`로 처리)되고 나머지는 404였습니다.
 
-![증거 1 세미콜론만 /my-account 로 처리되고 나머지 문자는 404](./images/hack33-wcd-evidence1.jpg)
+![증거 1 세미콜론만 /my-account 로 처리되고 나머지 문자는 404](./images/hack33-wcd-evidence1.svg)
 
 → **원본 서버는 `;`(세미콜론)을 구분자로 사용** (Java Spring의 matrix variable 방식).
 
@@ -82,7 +82,7 @@ const r = await fetch('/my-account;wcd.js', { credentials: 'omit' });
 
 결과: `X-Cache: hit`. 쿠키가 없는데도 **로그인 계정 페이지(API 키 포함)**가 그대로 왔습니다.
 
-![증거 2 쿠키 없이 요청했는데 X-Cache hit, 계정 페이지가 그대로 옴](./images/hack33-wcd-evidence2.jpg)
+![증거 2 쿠키 없이 요청했는데 X-Cache hit, 계정 페이지가 그대로 옴](./images/hack33-wcd-evidence2.svg)
 
 > 💡 위 증거는 내 계정(wiener)으로 "개인 페이지가 캐시돼 비로그인 요청에 제공된다"는 취약점 자체를 보인 것입니다. 실제 공격에서는 피해자에게 이 URL을 열게 해 **피해자의 페이지**를 캐시에 심습니다.
 
