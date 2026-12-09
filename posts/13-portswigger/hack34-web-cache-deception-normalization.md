@@ -195,6 +195,42 @@ if ($request_uri ~* "(\.\.|%2e%2e|%2f)") {
 
 > 💡 nginx는 `$uri` 기준 `location` 매칭 시 `../`를 **자체 정규화**합니다. 그래서 캐시 키와 백엔드 전달 경로가 어긋나지 않게 하려면, 위처럼 **의심 요청을 아예 막고** + **개인 경로는 캐시 제외**가 안전합니다.
 
+**④ 한 번에 보는 안전 설정 (전체 예시)**
+
+> ⚠️ 헷갈리기 쉬운 점: `proxy_cache`·`proxy_pass`는 **"막는 설정"이 아니라 캐시를 켜는(위험을 만드는) 설정**입니다. 실제로 막는 건 아래 주석 단 줄들(`proxy_no_cache`, `try_files =404`, `no-store` 존중, `return 403`)입니다.
+
+```nginx
+proxy_cache_path /var/cache/nginx keys_zone=zone:10m;
+
+server {
+    # (방어 1) 인코딩된 역참조/슬래시 요청은 입구에서 차단
+    if ($request_uri ~* "(\.\.|%2e%2e|%2f)") { return 403; }
+
+    # (방어 2) 정적은 "실제 파일이 있을 때만" — 가짜 .js 차단
+    location /static/ {
+        root /var/www;
+        try_files $uri =404;        # 없는 파일이면 404
+        expires 1y;
+    }
+
+    # (방어 3) 개인 경로는 아예 캐시에서 제외
+    location /my-account {
+        proxy_pass http://backend;
+        proxy_no_cache 1;           # 응답 저장 안 함
+        proxy_cache_bypass 1;       # 저장본 있어도 안 씀 → 항상 origin
+    }
+
+    # 나머지: 캐시를 쓰더라도 origin 의 Cache-Control 을 존중
+    location / {
+        proxy_pass http://backend;
+        proxy_cache zone;
+        # proxy_ignore_headers Cache-Control;   ← 절대 넣지 말 것(no-store 무력화)
+    }
+}
+```
+
+이 네 가지(`return 403` · `try_files =404` · `proxy_no_cache` · `no-store` 존중)가 nginx에서 WCD를 막는 실제 장치입니다.
+
 ### 로드밸런서 쪽
 
 대부분의 L7 로드밸런서(**AWS ALB, HAProxy, Envoy**)는 **기본적으로 응답을 캐시하지 않습니다.** 그래서 "LB만 있고 캐시는 없다"면 WCD의 저장 대상이 없어 공격이 성립하지 않습니다. 다만 두 가지를 주의합니다.

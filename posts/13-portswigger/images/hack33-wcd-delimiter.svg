@@ -35,8 +35,8 @@
   <text x="610" y="292" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b45309">📦 개인 응답을 캐시에 저장</text>
 
   <!-- result -->
-  <rect x="210" y="322" width="400" height="40" rx="8" fill="#fef2f2" stroke="#ef4444" stroke-width="1.5"/>
-  <text x="410" y="347" text-anchor="middle" font-size="13.5" font-weight="700" fill="#991b1b">결과: 비로그인 공격자가 같은 URL로 캐시 저장본을 꺼냄 (X-Cache: hit)</text>
+  <rect x="70" y="322" width="680" height="40" rx="8" fill="#fef2f2" stroke="#ef4444" stroke-width="1.5"/>
+  <text x="410" y="347" text-anchor="middle" font-size="13" font-weight="700" fill="#991b1b">결과: 비로그인 공격자가 같은 URL로 캐시 저장본을 꺼냄 (X-Cache: hit)</text>
 
   <!-- delimiter table -->
   <text x="48" y="392" font-size="13" font-weight="700" fill="#0f172a">프레임워크별 구분자 (서버마다 다름):</text>
