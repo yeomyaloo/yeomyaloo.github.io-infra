@@ -146,6 +146,55 @@ Cache-Control: no-store, private
 - 정적 디렉터리 규칙을 **경로 정규화 후에** 적용하도록 설정한다.
 - 응답 `Content-Type`이 요청 확장자와 맞는지 검증한다 (예: Cloudflare **Cache Deception Armor**).
 
+### nginx 쪽 (가장 흔한 리버스 프록시)
+
+현실에서 캐시를 nginx(`proxy_cache`)로 두는 경우가 제일 많습니다. nginx에서 WCD를 부르는 **위험 패턴**과 **안전 설정**을 비교하면:
+
+**① 확장자만 보고 캐시하는 패턴 — WCD의 표적**
+
+```nginx
+# ❌ 위험: URL이 .js/.css 로 끝나면 무조건 캐시
+#    /my-account;wcd.js, /resources/..%2fmy-account 가 여기 걸림
+location ~* \.(js|css|png|jpg|ico)$ {
+    expires 1y;
+    add_header Cache-Control "public";
+}
+```
+
+```nginx
+# ✅ 안전: 디스크에 실제 그 파일이 있을 때만 정적 처리, 없으면 앱으로
+location /static/ {
+    try_files $uri =404;        # 없는 파일이면 404 (가짜 .js 차단)
+}
+```
+
+**② origin의 `no-store`를 존중하게 둔다 (이게 핵심)**
+
+nginx의 `proxy_cache`는 **기본적으로 백엔드의 `Cache-Control: no-store/private`를 존중해서 캐시하지 않습니다.** 그러니 아래처럼 헤더를 무시하는 설정을 **쓰지 마세요.**
+
+```nginx
+# ❌ 절대 금지: origin 의 no-store 를 무력화함
+# proxy_ignore_headers Cache-Control Set-Cookie;
+
+# ✅ 개인 경로는 아예 캐시 제외로 못 박기
+location /my-account {
+    proxy_pass http://backend;
+    proxy_no_cache 1;           # 응답 저장 안 함
+    proxy_cache_bypass 1;       # 저장본 있어도 안 씀(항상 origin)
+}
+```
+
+**③ 인코딩된 역참조·슬래시를 거부한다**
+
+```nginx
+# ✅ ..%2f, %2e%2e 같은 정규화 트릭 요청을 입구에서 차단
+if ($request_uri ~* "(\.\.|%2e%2e|%2f)") {
+    return 403;
+}
+```
+
+> 💡 nginx는 `$uri` 기준 `location` 매칭 시 `../`를 **자체 정규화**합니다. 그래서 캐시 키와 백엔드 전달 경로가 어긋나지 않게 하려면, 위처럼 **의심 요청을 아예 막고** + **개인 경로는 캐시 제외**가 안전합니다.
+
 ---
 
 ## 6. 배운 점
@@ -154,3 +203,26 @@ Cache-Control: no-store, private
 - 공격의 핵심은 **캐시는 안 풀고, 원본은 푸는 해석 차이**다. 둘이 같으면 안 통한다.
 - 정적 디렉터리 규칙(`/resources` 저장)은 편하지만, **경로를 글자로만 매칭하면** 위험하다.
 - 앞 편과 묶으면: **02는 파일 확장자 속이기, 03은 폴더 경로 속이기**다.
+
+---
+
+## 7. 자주 묻는 것 — "캐시를 안 쓰면 안전한가?"
+
+**Q. CDN을 안 쓰고 요청이 서버로 바로 가면 캐시 공격은 없는 건가요?**
+
+맞습니다. 웹 캐시 기만·캐시 포이즈닝은 **중간에 응답을 저장해 공유하는 캐시가 있어야** 성립합니다. 저장돼 공유될 복사본이 없으면 꺼낼 것도 없습니다.
+
+> ⚠️ 단, **"CDN 안 씀" ≠ "캐시 없음"**입니다. 아래가 하나라도 있으면 그것도 공유 캐시라 똑같이 노출됩니다.
+>
+> | 숨은 공유 캐시 | 예 |
+> |---|---|
+> | 리버스 프록시 캐시 | nginx `proxy_cache`, Apache `mod_cache` |
+> | 캐시 전용 서버 | Varnish |
+> | LB·게이트웨이 캐시 | 일부 로드밸런서, API Gateway |
+>
+> 기준은 "CDN을 쓰냐"가 아니라 **"URL로 응답을 공유하는 캐시가 아예 없냐"**입니다.
+
+**두 가지 주의**
+
+- **앱 자체 캐시(Redis·Memcached)**는 보통 DB 결과를 캐싱하는 것이라 이 공격 대상이 아닙니다. (단, HTTP 응답 전체를 URL 키로 캐싱하면서 쿠키를 안 가리면 위험해질 수 있습니다.)
+- 캐시 공격이 없다고 **서버가 안전한 건 아닙니다.** SQLi·XSS·인증 우회·IDOR 같은 다른 공격은 별개로 남아 있습니다. 캐시로 인한 한 종류가 off 될 뿐입니다.
