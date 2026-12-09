@@ -1,7 +1,7 @@
 ---
-title: "해킹 32. 웹 캐시 기만 ① — 경로 매핑 불일치로 남의 세션 훔치기"
+title: "PortSwigger 01. 웹 캐시 기만 — 경로 매핑 불일치로 남의 세션 훔치기"
 date: 2026-12-09T19:50:00+09:00
-weight: 32
+weight: 1
 tags: ["hacking", "ethical-hacking", "web-security", "web-cache-deception", "portswigger"]
 summary: "[PortSwigger 공식 실습장 전용] 웹 캐시 기만이 캐시와 원본 서버가 같은 URL을 다르게 해석하는 데서 생긴다는 것을 이해하고, 경로 매핑 불일치를 이용해 피해자의 API 키가 담긴 응답을 캐시에 저장시킨 뒤 쿠키 없이 꺼내 보는 과정을 재현한다. 방어는 동적 응답의 Cache-Control no-store와 CDN 설정 점검으로 한다."
 image: "./images/hack32-wcd-evidence1.jpg"
@@ -197,6 +197,43 @@ username: carlos    # 피해자 응답
 - CDN의 캐시 기만 방어 기능을 켠다. 예: Cloudflare **Cache Deception Armor**는 응답의 `Content-Type`이 URL 확장자와 맞는지 검증한다.
 - 캐시와 원본 서버가 **URL 경로를 해석하는 방식을 일치**시킨다 (REST 라우팅 vs 파일 경로).
 - 로그에서 개인정보 엔드포인트가 `.js`·`.css` 같은 정적 확장자로 요청되며 `X-Cache: hit`가 찍히는 패턴을 알림으로 건다.
+
+### 프레임워크별 방어 코드 — SQL 인젝션의 `PreparedStatement`처럼
+
+SQL 인젝션에 PreparedStatement가 "이것만 쓰면 거의 끝"인 것처럼, WCD의 1순위 정답은 **개인 응답에 `Cache-Control: no-store`** 입니다. 캐시가 애초에 저장을 못 하게 만들면 공격이 성립하지 않습니다.
+
+#### 1순위 — 개인 응답에 `no-store` (가장 확실)
+
+| 프레임워크 | 코드 |
+|---|---|
+| **Spring (Java)** | Spring Security가 인증 응답에 **자동으로** `no-cache, no-store, ...` 부착. 수동: `ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(x)` |
+| **Express (Node)** | `app.use('/my-account', require('nocache')())` 또는 `res.set('Cache-Control','no-store, private')` |
+| **Django** | 뷰에 `@never_cache` 데코레이터 |
+| **Flask** | `@app.after_request`에서 개인 경로에 `Cache-Control: no-store, private` |
+| **ASP.NET Core** | `[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]` |
+| **Laravel (PHP)** | 미들웨어에서 `response()->header('Cache-Control','no-store, private')` |
+
+```java
+// Spring 예시 — Spring Security를 켜두면 기본으로 막히고, 명시하려면:
+return ResponseEntity.ok()
+        .cacheControl(CacheControl.noStore())
+        .body(account);
+```
+
+#### 2순위 — 라우팅 엄격화 (없는 경로는 404)
+
+| 플랫폼 | 설정 |
+|---|---|
+| **Spring** | `spring.mvc.pathmatch.matching-strategy=path_pattern_parser` (접미사 패턴 매칭 차단, Spring 6 기본) |
+| **PHP** | `cgi.fix_pathinfo=0` (php.ini) · `AcceptPathInfo Off` (Apache) |
+| **nginx** | `location /my-account { try_files $uri =404; }` |
+
+#### 3순위 — CDN 레벨 (보조 방어막)
+
+- **Cloudflare**: `Cache Deception Armor` 켜기 — URL 확장자와 응답 `Content-Type`이 다르면 캐시 거부.
+- 공통: 캐시 규칙이 **origin의 `Cache-Control`을 존중**하게, 개인 응답은 **`Vary`로 캐시 키에 인증 반영**.
+
+> **우선순위 비유:** 1순위 `no-store` = **PreparedStatement**(이것만 해도 거의 끝) · 2순위 라우팅 엄격화 = 입력 화이트리스트 · 3순위 CDN Armor = WAF. 겹겹이(defense in depth) 쌓는 게 정석입니다.
 
 ---
 
