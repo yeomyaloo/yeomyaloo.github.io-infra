@@ -5,10 +5,9 @@ weight: 32
 tags: ["hacking", "ethical-hacking", "web-security", "web-cache-deception", "portswigger"]
 summary: "[PortSwigger 공식 실습장 전용] 웹 캐시 기만이 캐시와 원본 서버가 같은 URL을 다르게 해석하는 데서 생긴다는 것을 이해하고, 경로 매핑 불일치를 이용해 피해자의 API 키가 담긴 응답을 캐시에 저장시킨 뒤 쿠키 없이 꺼내 보는 과정을 재현한다. 방어는 동적 응답의 Cache-Control no-store와 CDN 설정 점검으로 한다."
 image: "./images/hack32-wcd-evidence1.jpg"
-group: "PortSwigger 웹 보안 아카데미"
 draft: false
 ---
-> **해킹 트랙 · PortSwigger 웹 보안 아카데미** | 난이도 ★★★☆☆ | 예상 소요 1 ~ 1.5시간
+> **PortSwigger 웹 보안 아카데미** | 난이도 ★★★☆☆ | 예상 소요 1 ~ 1.5시간
 
 > ⚠️ **실습 전 반드시 읽을 것**
 > 이 글의 모든 테스트는 **PortSwigger Web Security Academy의 공식 실습장**에서만 진행했습니다. 이곳은 의도적으로 취약하게 만든 연습용 대상입니다. 허가 없이 타인의 사이트에 같은 기법을 시도하면 **정보통신망법 등으로 처벌**될 수 있습니다. 이 글의 목적은 **내 서비스에서 같은 캐시 설정 실수를 하지 않고, 일어나면 알아채는 것**입니다.
