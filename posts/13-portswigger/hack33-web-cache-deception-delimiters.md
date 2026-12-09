@@ -80,7 +80,7 @@ Spring은 URL 경로 세그먼트 안에 `;key=value` 형태로 값을 넣는 **
 /cars;color=red;year=2012   →  경로는 /cars, 변수 color=red, year=2012
 ```
 
-Spring은 `;` 이후를 **경로가 아니라 변수로** 보고 라우팅 경로에서 떼어냅니다. 그래서 `/my-account;wcd.js`도 `;wcd.js`를 "변수"로 취급해 **경로는 `/my-account`**로 처리하죠. 반면 캐시는 이 문법을 모르니 `;wcd.js`를 **경로의 일부**로 보고 전체를 `.js` 파일로 취급합니다. 이 차이가 틈입니다.
+Spring은 `;` 이후를 **경로가 아니라 변수로** 보고 라우팅 경로에서 떼어냅니다. 그래서 `/my-account;wcd.js`도 `;wcd.js`를 "변수"로 취급해 **경로**(`/my-account`)로 처리하죠. 반면 캐시는 이 문법을 모르니 `;wcd.js`를 **경로의 일부**로 보고 전체를 `.js` 파일로 취급합니다. 이 차이가 틈입니다.
 
 #### 서버마다 다른 구분자들 — 후보를 넓혀서 시도
 
@@ -105,7 +105,7 @@ Spring은 `;` 이후를 **경로가 아니라 변수로** 보고 라우팅 경�
 const r = await fetch('/my-account;wcd.js', { credentials: 'omit' });
 ```
 
-결과: `X-Cache: hit`. 쿠키가 없는데도 **로그인 계정 페이지(API 키 포함)**가 그대로 왔습니다.
+결과: `X-Cache: hit`. 쿠키가 없는데도 **로그인 계정 페이지**(API 키 포함)가 그대로 왔습니다.
 
 ![증거 2 쿠키 없이 요청했는데 X-Cache hit, 계정 페이지가 그대로 옴](./images/hack33-wcd-evidence2.svg)
 

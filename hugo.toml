@@ -101,11 +101,6 @@ titleCaseStyle = "none"   # 태그 이름을 대문자로 바꾸지 않음
   [markup.goldmark.renderer]
     # 글 안의 <details> 퀴즈 같은 HTML을 그대로 쓰기 위해 허용 (본인 글만 올리는 저장소)
     unsafe = true
-  [markup.goldmark.extensions.cjk]
-    # 한글 바로 옆 **굵게**·*기울임* 등이 깨지는 것 방지
-    enable = true
-    eastAsianLineBreaks = true
-    escapedSpace = true
   [markup.tableOfContents]
     startLevel = 2
     endLevel = 3
