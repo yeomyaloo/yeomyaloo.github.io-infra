@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" font-family="ui-sans-serif, system-ui, sans-serif">
+    <rect width="760" height="470" fill="#0d1117"/>
+    <text x="380" y="34" fill="#e6edf3" font-size="18" font-weight="bold" text-anchor="middle">캐시 서버 정규화 악용 — 역할이 뒤바뀐다</text>
+    <text x="380" y="60" fill="#8b949e" font-size="13" text-anchor="middle" font-family="ui-monospace, monospace">요청:  /my-account%23%2f%2e%2e%2fresources</text>
+    <rect x="40" y="86" width="320" height="300" rx="10" fill="#161b22" stroke="#f0883e" stroke-width="1.5"/>
+    <text x="200" y="114" fill="#f0883e" font-size="15" font-weight="bold" text-anchor="middle">캐시 (앞단)</text>
+    <text x="200" y="138" fill="#8b949e" font-size="12" text-anchor="middle">이번엔 캐시가 정규화한다 (%23은 안 풂)</text>
+    <text x="56" y="172" fill="#e6edf3" font-size="12" font-family="ui-monospace, monospace">/my-account%23%2f%2e%2e%2fresources</text>
+    <text x="56" y="198" fill="#8b949e" font-size="12">↓  %2f%2e%2e%2f 디코딩</text>
+    <text x="56" y="222" fill="#e6edf3" font-size="12" font-family="ui-monospace, monospace">/my-account%23/../resources</text>
+    <text x="56" y="248" fill="#8b949e" font-size="12">↓  ../ 해석 (앞 세그먼트 지움)</text>
+    <rect x="56" y="262" width="288" height="44" rx="8" fill="#0d1117" stroke="#3fb950"/>
+    <text x="200" y="289" fill="#3fb950" font-size="14" text-anchor="middle" font-weight="bold" font-family="ui-monospace, monospace">/resources</text>
+    <rect x="56" y="320" width="288" height="50" rx="8" fill="#0d1117" stroke="#30363d"/>
+    <text x="200" y="342" fill="#8b949e" font-size="12" text-anchor="middle">정적 디렉터리 캐시 규칙</text>
+    <text x="200" y="360" fill="#e6edf3" font-size="12" text-anchor="middle" font-weight="bold">/resources 로 시작 = 저장</text>
+    <rect x="400" y="86" width="320" height="300" rx="10" fill="#161b22" stroke="#58a6ff" stroke-width="1.5"/>
+    <text x="560" y="114" fill="#58a6ff" font-size="15" font-weight="bold" text-anchor="middle">원본 서버 (뒷단)</text>
+    <text x="560" y="138" fill="#8b949e" font-size="12" text-anchor="middle">정규화 안 함 · %23(#)을 구분자로 씀</text>
+    <text x="416" y="172" fill="#e6edf3" font-size="12" font-family="ui-monospace, monospace">/my-account%23%2f%2e%2e%2fresources</text>
+    <text x="416" y="198" fill="#8b949e" font-size="12">↓  %23 을 # 로 디코딩</text>
+    <text x="416" y="222" fill="#e6edf3" font-size="12" font-family="ui-monospace, monospace">/my-account#/../resources</text>
+    <text x="416" y="248" fill="#8b949e" font-size="12">↓  # 에서 잘라냄 (구분자)</text>
+    <rect x="416" y="262" width="288" height="44" rx="8" fill="#0d1117" stroke="#f85149"/>
+    <text x="560" y="289" fill="#f85149" font-size="14" text-anchor="middle" font-weight="bold" font-family="ui-monospace, monospace">/my-account</text>
+    <rect x="416" y="320" width="288" height="50" rx="8" fill="#0d1117" stroke="#30363d"/>
+    <text x="560" y="342" fill="#8b949e" font-size="12" text-anchor="middle">개인 계정 페이지</text>
+    <text x="560" y="360" fill="#e6edf3" font-size="12" text-anchor="middle" font-weight="bold">API 키 포함</text>
+    <rect x="40" y="398" width="680" height="54" rx="10" fill="#132a1a" stroke="#3fb950"/>
+    <text x="380" y="422" fill="#3fb950" font-size="14" font-weight="bold" text-anchor="middle">lab 3과 반대: 이번엔 캐시가 정규화하고 원본이 구분자로 자른다</text>
+    <text x="380" y="442" fill="#e6edf3" font-size="13" text-anchor="middle">→ 개인 페이지가 "/resources 정적 파일"로 캐시에 저장된다 = 웹 캐시 기만</text>
+</svg>
